@@ -1,0 +1,22 @@
+{
+  "environmentUrl": "https://ykd61701.sprint.apps.dynatracelabs.com",
+  "app": {
+    "name": "platform-health",
+    "version": "0.4.7",
+    "description": "Platform Health — observability maturity through your own objectives",
+    "id": "my.platform.health",
+    "scopes": [
+      { "name": "storage:buckets:read",   "comment": "DQL bucket queries" },
+      { "name": "storage:events:read",    "comment": "Davis problems and billing events" },
+      { "name": "storage:logs:read",      "comment": "Log ingest queries" },
+      { "name": "storage:bizevents:read", "comment": "Business events" },
+      { "name": "storage:metrics:read",   "comment": "Metrics queries" },
+      { "name": "storage:spans:read",     "comment": "Trace span queries" },
+      { "name": "storage:system:read",    "comment": "Workflow and billing system events" },
+      { "name": "settings:objects:read",  "comment": "Settings access" },
+      { "name": "securityProblems:read",  "comment": "Vulnerability data" },
+      { "name": "slo:read",              "comment": "SLO data" },
+      { "name": "entities:read",         "comment": "Entity inventory for coverage queries" }
+    ]
+  }
+}
