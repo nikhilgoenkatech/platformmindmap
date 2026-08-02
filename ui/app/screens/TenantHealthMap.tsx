@@ -2,8 +2,26 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDqlQuery } from '@dynatrace-sdk/react-hooks';
 import { Heading, Text } from '@dynatrace/strato-components/typography';
+import {
+  OneAgentIcon,
+  DavisAIIcon,
+  MoneyIcon,
+  ApplicationSecurityIcon,
+  WorkflowsIcon,
+  ServiceLevelObjectivesIcon,
+} from '@dynatrace/strato-icons';
+import type { SvgIconProps } from '@dynatrace/strato-icons';
 import { useNav } from '../App';
 import { WORKSPACE_DOMAINS, DomainWorkspaceConfig } from '../config/diagnosticChecks';
+
+const DOMAIN_ICONS: Record<string, React.ComponentType<SvgIconProps>> = {
+  foundation:         OneAgentIcon,
+  incidentLifecycle:  DavisAIIcon,
+  costOptimisation:   MoneyIcon,
+  experienceSecurity: ApplicationSecurityIcon,
+  platformAdoption:   WorkflowsIcon,
+  governance:         ServiceLevelObjectivesIcon,
+};
 
 // ── Layout config ─────────────────────────────────────────────────────────────
 // Percentage positions derived from original SVG layout (VW=600, VH=510, CX=300, CY=255).
@@ -57,6 +75,7 @@ const DomainNode: React.FC<DomainNodeProps> = ({
   onEnter, onLeave, onClick,
 }) => {
   const primaryCheck = domain.checks.find((c) => c.id === domain.primaryCheckId);
+  const DomainIcon = DOMAIN_ICONS[domain.id] ?? null;
 
   const { data, isLoading } = useDqlQuery(
     { body: { query: primaryCheck?.dql ?? '' } },
@@ -70,8 +89,6 @@ const DomainNode: React.FC<DomainNodeProps> = ({
     return primaryCheck.formatting.formatNode(records);
   }, [data, isLoading, primaryCheck, domain.checks.length]);
 
-  // Plain div with CSS transitions — avoids Framer Motion interfering with
-  // CSS custom property resolution on background and border in the DT iframe.
   return (
     <div
       role="button"
@@ -107,8 +124,44 @@ const DomainNode: React.FC<DomainNodeProps> = ({
         opacity: isDeemphasized ? 0.15 : 1,
         transition: 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, box-shadow 0.18s',
         zIndex: isSelected ? 20 : isHovered ? 10 : 1,
+        overflow: 'visible',
       }}
     >
+      {/* Hover tooltip — only rendered for icon nodes, appears above the circle */}
+      {DomainIcon && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 10px)',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'var(--dt-colors-background-surface-default, #fff)',
+            border: `1px solid ${domain.accentVar}`,
+            borderRadius: '6px',
+            padding: '4px 10px',
+            fontSize: '11px',
+            fontWeight: 500,
+            color: 'var(--dt-colors-text-neutral-default, #2f2f4f)',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+            opacity: isHovered && !isDeemphasized ? 1 : 0,
+            transition: 'opacity 0.18s ease',
+            zIndex: 50,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
+          }}
+        >
+          {isLoading ? '…' : summary}
+        </div>
+      )}
+
+      {/* Icon — only for domains that have one defined */}
+      {DomainIcon && (
+        <DomainIcon
+          size={20}
+          style={{ color: domain.accentVar, marginBottom: '4px', flexShrink: 0 }}
+        />
+      )}
+
       <span
         style={{
           display: 'block',
@@ -117,23 +170,27 @@ const DomainNode: React.FC<DomainNodeProps> = ({
           letterSpacing: '0.02em',
           lineHeight: 1.25,
           color: domain.accentVar,
-          marginBottom: '4px',
+          marginBottom: DomainIcon ? 0 : '4px',
           wordBreak: 'break-word',
         }}
       >
         {domain.name}
       </span>
-      <span
-        style={{
-          display: 'block',
-          fontSize: '8px',
-          lineHeight: 1.3,
-          color: 'var(--dt-colors-text-neutral-default, #2f2f4f)',
-          wordBreak: 'break-word',
-        }}
-      >
-        {isLoading ? '…' : summary}
-      </span>
+
+      {/* Inline metric — only shown on nodes without an icon */}
+      {!DomainIcon && (
+        <span
+          style={{
+            display: 'block',
+            fontSize: '8px',
+            lineHeight: 1.3,
+            color: 'var(--dt-colors-text-neutral-default, #2f2f4f)',
+            wordBreak: 'break-word',
+          }}
+        >
+          {isLoading ? '…' : summary}
+        </span>
+      )}
     </div>
   );
 };
