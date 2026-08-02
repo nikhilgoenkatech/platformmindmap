@@ -90,10 +90,10 @@ const DomainNode: React.FC<DomainNodeProps> = ({
         width: NODE_SIZE,
         height: NODE_SIZE,
         borderRadius: '50%',
-        background: 'var(--dt-color-surface-raised)',
+        background: 'var(--dt-colors-background-surface-default, #fff)',
         boxShadow: isSelected
-          ? `0 0 0 3px var(--dt-color-border-default), 0 0 0 6px ${domain.accentVar}`
-          : '0 0 0 3px var(--dt-color-border-default)',
+          ? `0 0 0 3px ${domain.accentVar}, 0 0 0 6px ${domain.accentVar}`
+          : `0 0 0 3px ${domain.accentVar}`,
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
@@ -128,7 +128,7 @@ const DomainNode: React.FC<DomainNodeProps> = ({
           display: 'block',
           fontSize: '8px',
           lineHeight: 1.3,
-          color: 'var(--dt-color-text-default)',
+          color: 'var(--dt-colors-text-neutral-default, #2f2f4f)',
           wordBreak: 'break-word',
         }}
       >
@@ -169,7 +169,7 @@ export const TenantHealthMap = () => {
       <div style={{ textAlign: 'center', marginBottom: '24px' }}>
         <Heading level={3} as="h1">Tenant Health</Heading>
         <Text
-          style={{ color: 'var(--dt-color-text-reduced-emphasis)', marginTop: '4px', display: 'block' }}
+          style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', marginTop: '4px', display: 'block' }}
         >
           Select a domain to explore its diagnostic signals
         </Text>
@@ -205,7 +205,7 @@ export const TenantHealthMap = () => {
             height: '100%',
             pointerEvents: 'none',
             overflow: 'visible',
-            color: 'var(--dt-color-border-default)',
+            color: 'var(--dt-colors-border-neutral-default, #dadbe4)',
           }}
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -247,8 +247,9 @@ export const TenantHealthMap = () => {
             width: CENTER_SIZE,
             height: CENTER_SIZE,
             borderRadius: '50%',
-            background: 'var(--dt-color-surface-raised)',
-            border: '2px solid var(--dt-color-border-default)',
+            background: 'var(--dt-colors-background-surface-default, #fff)',
+            boxShadow: 'var(--dt-box-shadows-surface-raised-rest, 0px 0px 0px 1px #2d2e4e0d, 0px 1px 2px #2d2e4e0d, 0px 4px 8px -2px #2d2e4e12)',
+            border: '2px solid var(--dt-colors-border-neutral-default, #dadbe4)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -263,7 +264,7 @@ export const TenantHealthMap = () => {
               fontSize: '10px',
               fontWeight: 800,
               letterSpacing: '0.08em',
-              color: 'var(--dt-color-text-default)',
+              color: 'var(--dt-colors-text-neutral-default, #2f2f4f)',
               marginBottom: '3px',
             }}
           >
@@ -273,7 +274,7 @@ export const TenantHealthMap = () => {
             style={{
               display: 'block',
               fontSize: '8.5px',
-              color: 'var(--dt-color-text-reduced-emphasis)',
+              color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
             }}
           >
             {activeDomainCount} domains
@@ -312,7 +313,7 @@ export const TenantHealthMap = () => {
             transition={{ delay: 0.9, duration: 0.4 }}
             style={{ marginTop: '16px' }}
           >
-            <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)', fontSize: '12px' }}>
+            <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', fontSize: '12px' }}>
               Click any domain node to begin exploring
             </Text>
           </motion.div>

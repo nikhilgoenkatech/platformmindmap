@@ -58,8 +58,8 @@ const DiagnosticCheckCard = ({
       whileTap={{ y: 0 }}
       onClick={onClick}
       style={{
-        background: 'var(--dt-color-surface-raised)',
-        border: `1px solid ${isActive ? accentVar : 'var(--dt-color-border-default)'}`,
+        background: 'var(--dt-colors-background-surface-default, #fff)',
+        border: `1px solid ${isActive ? accentVar : 'var(--dt-colors-border-neutral-default, #dadbe4)'}`,
         borderRadius: '10px',
         padding: '18px',
         cursor: 'pointer',
@@ -102,7 +102,7 @@ const DiagnosticCheckCard = ({
         <Text
           style={{
             fontSize: '11px',
-            color: 'var(--dt-color-text-reduced-emphasis)',
+            color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
             display: 'block',
             marginBottom: '16px',
             lineHeight: 1.5,
@@ -115,7 +115,7 @@ const DiagnosticCheckCard = ({
       {/* Metric row + bar */}
       {isLoading && <SkeletonText />}
       {isError && !isLoading && (
-        <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)', fontSize: '12px' }}>
+        <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', fontSize: '12px' }}>
           Query failed
         </Text>
       )}
@@ -123,14 +123,14 @@ const DiagnosticCheckCard = ({
         <>
           {/* Label + value row */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
-            <Text style={{ fontSize: '11px', color: 'var(--dt-color-text-reduced-emphasis)' }}>
+            <Text style={{ fontSize: '11px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
               {formatted.label ?? formatted.detail}
             </Text>
             <span
               style={{
                 fontSize: '15px',
                 fontWeight: 700,
-                color: isActive ? accentVar : 'var(--dt-color-text-default)',
+                color: isActive ? accentVar : 'var(--dt-colors-text-neutral-default, #2f2f4f)',
                 marginLeft: '8px',
                 flexShrink: 0,
               }}
@@ -145,7 +145,7 @@ const DiagnosticCheckCard = ({
               style={{
                 height: '5px',
                 borderRadius: '3px',
-                background: 'var(--dt-color-border-default)',
+                background: 'var(--dt-colors-border-neutral-default, #dadbe4)',
                 overflow: 'hidden',
               }}
             >
@@ -161,7 +161,7 @@ const DiagnosticCheckCard = ({
             </div>
           ) : (
             // No bar — show the detail text instead
-            <Text style={{ fontSize: '11px', color: 'var(--dt-color-text-reduced-emphasis)', display: 'block' }}>
+            <Text style={{ fontSize: '11px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', display: 'block' }}>
               {formatted.detail}
             </Text>
           )}
@@ -173,7 +173,7 @@ const DiagnosticCheckCard = ({
         <Text
           style={{
             fontSize: '10px',
-            color: isActive ? accentVar : 'var(--dt-color-text-reduced-emphasis)',
+            color: isActive ? accentVar : 'var(--dt-colors-text-neutral-subdued, #595a7d)',
             marginTop: '12px',
             display: 'block',
             transition: 'color 0.18s',
@@ -217,7 +217,7 @@ const DiagnosticDetailPanel = ({
         width: '400px',
         maxWidth: '92vw',
         height: '100vh',
-        background: 'var(--dt-color-surface-raised)',
+        background: 'var(--dt-colors-background-surface-default, #fff)',
         borderLeft: `3px solid ${accentVar}`,
         overflowY: 'auto',
         zIndex: 200,
@@ -237,7 +237,7 @@ const DiagnosticDetailPanel = ({
               textTransform: 'uppercase',
               padding: '2px 8px',
               borderRadius: '20px',
-              background: `color-mix(in srgb, ${accentVar} 12%, var(--dt-color-surface-default))`,
+              background: 'var(--dt-colors-background-container-neutral-default, #f2f2f5)',
               color: accentVar,
               marginBottom: '8px',
             }}
@@ -257,7 +257,7 @@ const DiagnosticDetailPanel = ({
             fontWeight: 700,
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
-            color: 'var(--dt-color-text-reduced-emphasis)',
+            color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
             marginBottom: '14px',
             display: 'block',
           }}
@@ -294,7 +294,7 @@ const DiagnosticDetailPanel = ({
       <div
         style={{
           height: 1,
-          background: 'var(--dt-color-border-default)',
+          background: 'var(--dt-colors-border-neutral-default, #dadbe4)',
           marginBottom: '24px',
         }}
       />
@@ -307,7 +307,7 @@ const DiagnosticDetailPanel = ({
             fontWeight: 700,
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
-            color: 'var(--dt-color-text-reduced-emphasis)',
+            color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
             marginBottom: '12px',
             display: 'block',
           }}
@@ -316,8 +316,8 @@ const DiagnosticDetailPanel = ({
         </Text>
         <div
           style={{
-            background: `color-mix(in srgb, ${accentVar} 6%, var(--dt-color-surface-default))`,
-            border: `1px solid color-mix(in srgb, ${accentVar} 18%, var(--dt-color-border-default))`,
+            background: 'var(--dt-colors-background-container-neutral-default, #f2f2f5)',
+            border: '1px solid var(--dt-colors-border-neutral-default, #dadbe4)',
             borderRadius: '8px',
             padding: '14px 16px',
           }}
@@ -332,7 +332,7 @@ const DiagnosticDetailPanel = ({
           <div
             style={{
               height: 1,
-              background: 'var(--dt-color-border-default)',
+              background: 'var(--dt-colors-border-neutral-default, #dadbe4)',
               marginBottom: '24px',
             }}
           />
@@ -343,7 +343,7 @@ const DiagnosticDetailPanel = ({
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                color: 'var(--dt-color-text-reduced-emphasis)',
+                color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
                 marginBottom: '12px',
                 display: 'block',
               }}
@@ -357,7 +357,7 @@ const DiagnosticDetailPanel = ({
               style={{
                 display: 'block',
                 padding: '14px 16px',
-                background: 'var(--dt-color-surface-default)',
+                background: 'var(--dt-colors-background-base-default, #f9f9fa)',
                 border: `1px solid ${accentVar}`,
                 borderRadius: '8px',
                 textDecoration: 'none',
@@ -366,7 +366,7 @@ const DiagnosticDetailPanel = ({
               <Text style={{ fontWeight: 600, color: accentVar, display: 'block', marginBottom: '2px' }}>
                 {check.linkedApp.name} →
               </Text>
-              <Text style={{ fontSize: '12px', color: 'var(--dt-color-text-reduced-emphasis)' }}>
+              <Text style={{ fontSize: '12px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
                 {check.linkedApp.description}
               </Text>
             </a>
@@ -473,7 +473,7 @@ export const DiagnosticWorkspace = ({
               <Heading level={3} as="h1" style={{ marginBottom: '4px' }}>
                 {domain.name}
               </Heading>
-              <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)', fontSize: '12px' }}>
+              <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', fontSize: '12px' }}>
                 {domain.checks.length} check{domain.checks.length !== 1 ? 's' : ''} · tap a card to inspect
               </Text>
             </div>
@@ -488,12 +488,12 @@ export const DiagnosticWorkspace = ({
               style={{
                 padding: '40px 24px',
                 textAlign: 'center',
-                background: 'var(--dt-color-surface-raised)',
-                border: '1px dashed var(--dt-color-border-default)',
+                background: 'var(--dt-colors-background-surface-default, #fff)',
+                border: '1px dashed var(--dt-colors-border-neutral-default, #dadbe4)',
                 borderRadius: '10px',
               }}
             >
-              <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)' }}>
+              <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
                 Signal definitions for this domain are coming soon.
               </Text>
             </div>

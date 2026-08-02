@@ -114,7 +114,7 @@ export const DomainSummary = ({ domainId }: DomainSummaryProps) => {
           <Heading level={2} as="h1" style={{ marginBottom: '6px' }}>
             {domain.name}
           </Heading>
-          <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)', fontStyle: 'italic' }}>
+          <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', fontStyle: 'italic' }}>
             {domain.context}
           </Text>
         </div>
@@ -122,8 +122,8 @@ export const DomainSummary = ({ domainId }: DomainSummaryProps) => {
         {/* Observed signals card — Strato surface, no glass */}
         <div
           style={{
-            background: 'var(--dt-color-surface-raised)',
-            border: '1px solid var(--dt-color-border-default)',
+            background: 'var(--dt-colors-background-surface-default, #fff)',
+            border: '1px solid var(--dt-colors-border-neutral-default, #dadbe4)',
             borderRadius: '12px',
             padding: '24px',
             marginBottom: '20px',
@@ -135,7 +135,7 @@ export const DomainSummary = ({ domainId }: DomainSummaryProps) => {
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
-              color: 'var(--dt-color-text-reduced-emphasis)',
+              color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
               marginBottom: '18px',
               display: 'block',
             }}
@@ -160,7 +160,7 @@ export const DomainSummary = ({ domainId }: DomainSummaryProps) => {
                   />
                 ))
               ) : (
-                <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)' }}>
+                <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
                   No data available from this domain's primary signal.
                 </Text>
               )}
@@ -171,14 +171,14 @@ export const DomainSummary = ({ domainId }: DomainSummaryProps) => {
         {/* Pain statement — accent-tinted surface, theme-safe */}
         <div
           style={{
-            background: `color-mix(in srgb, ${domain.accentVar} 6%, var(--dt-color-surface-default))`,
-            border: `1px solid color-mix(in srgb, ${domain.accentVar} 18%, var(--dt-color-border-default))`,
+            background: `var(--dt-colors-background-container-neutral-default, #f2f2f5)`,
+            border: `1px solid var(--dt-colors-border-neutral-default, #dadbe4)`,
             borderRadius: '10px',
             padding: '14px 18px',
             marginBottom: '28px',
           }}
         >
-          <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)', fontStyle: 'italic' }}>
+          <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)', fontStyle: 'italic' }}>
             {domain.painStatement}
           </Text>
         </div>
@@ -190,7 +190,7 @@ export const DomainSummary = ({ domainId }: DomainSummaryProps) => {
               Explore Diagnostics
             </Button>
           ) : (
-            <Text style={{ color: 'var(--dt-color-text-reduced-emphasis)' }}>
+            <Text style={{ color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
               Diagnostic checks for this domain are coming soon.
             </Text>
           )}
