@@ -76,7 +76,7 @@ fetch dt.davis.problems, from: now()-30d
 `;
 
 export const DQL_RCA_BY_CATEGORY = `
-fetch dt.davis.problems
+fetch dt.davis.problems, from: now()-30d
 | filter not(dt.davis.is_duplicate)
 | summarize total = count(),
     withRootCause = countIf(isNotNull(root_cause_entity_id)),

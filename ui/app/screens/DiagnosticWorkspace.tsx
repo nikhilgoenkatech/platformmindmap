@@ -300,7 +300,7 @@ const DiagnosticDetailPanel = ({
           {findingCards ? 'Findings by Category' : 'Observed Signals'}
         </Text>
 
-        {findingCards ? (
+        {findingCards && findingCards.length > 0 ? (
           <Flex flexDirection="column" gap={12}>
             {findingCards.map((card: FindingCard, i: number) => {
               const isLowest  = i === 0;
