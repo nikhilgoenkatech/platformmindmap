@@ -7,7 +7,7 @@ import { Button } from '@dynatrace/strato-components/buttons';
 import { SkeletonText } from '@dynatrace/strato-components/content';
 import { AppBreadcrumbs } from '../components/AppBreadcrumbs';
 import { useNav } from '../App';
-import { WORKSPACE_DOMAINS, DiagnosticCheck } from '../config/diagnosticChecks';
+import { WORKSPACE_DOMAINS, DiagnosticCheck, FindingCard } from '../config/diagnosticChecks';
 
 type Records = Record<string, unknown>[];
 
@@ -194,14 +194,49 @@ interface DiagnosticDetailPanelProps {
   onClose: () => void;
 }
 
+// ── Mini dual-bar row used inside finding cards ───────────────────────────────
+const MiniBar = ({
+  label,
+  percent,
+  accentVar,
+  dimmed,
+}: {
+  label: string;
+  percent: number;
+  accentVar: string;
+  dimmed?: boolean;
+}) => (
+  <div style={{ marginBottom: '4px' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '3px' }}>
+      <span style={{ fontSize: '10px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>{label}</span>
+      <span style={{ fontSize: '10px', fontWeight: 600, color: dimmed ? 'var(--dt-colors-text-neutral-subdued, #595a7d)' : accentVar }}>
+        {percent.toFixed(1)}%
+      </span>
+    </div>
+    <div style={{ height: '4px', borderRadius: '2px', background: 'var(--dt-colors-border-neutral-default, #dadbe4)', overflow: 'hidden' }}>
+      <div
+        style={{
+          height: '100%',
+          borderRadius: '2px',
+          width: `${Math.min(100, Math.max(0, percent))}%`,
+          background: dimmed ? 'var(--dt-colors-text-neutral-subdued, #595a7d)' : accentVar,
+          transition: 'width 0.55s cubic-bezier(0.34, 1.2, 0.64, 1)',
+          opacity: dimmed ? 0.5 : 1,
+        }}
+      />
+    </div>
+  </div>
+);
+
 const DiagnosticDetailPanel = ({
   check,
   records,
   accentVar,
   onClose,
 }: DiagnosticDetailPanelProps) => {
-  const signals = useMemo(() => check.formatting.formatSignals(records), [check, records]);
-  const remedy  = useMemo(() => check.formatting.formatRemedy(records),  [check, records]);
+  const signals      = useMemo(() => check.formatting.formatSignals(records),           [check, records]);
+  const findingCards = useMemo(() => check.formatting.formatFindingCards?.(records) ?? null, [check, records]);
+  const remedy       = useMemo(() => check.formatting.formatRemedy(records),            [check, records]);
 
   return (
     <motion.div
@@ -249,7 +284,7 @@ const DiagnosticDetailPanel = ({
         <Button variant="default" size="condensed" onClick={onClose}>✕</Button>
       </Flex>
 
-      {/* Observed Signals */}
+      {/* Observed Signals — finding cards when available, bullets otherwise */}
       <section style={{ marginBottom: '24px' }}>
         <Text
           style={{
@@ -262,33 +297,64 @@ const DiagnosticDetailPanel = ({
             display: 'block',
           }}
         >
-          Observed Signals
+          {findingCards ? 'Findings by Category' : 'Observed Signals'}
         </Text>
-        <Flex flexDirection="column" gap={8}>
-          {signals.map((signal, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: 6 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.06, duration: 0.25, ease: 'easeOut' }}
-              style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}
-            >
-              <div
+
+        {findingCards ? (
+          <Flex flexDirection="column" gap={12}>
+            {findingCards.map((card: FindingCard, i: number) => (
+              <motion.div
+                key={card.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.06, duration: 0.25, ease: 'easeOut' }}
                 style={{
-                  width: 5,
-                  height: 5,
-                  borderRadius: '50%',
-                  background: accentVar,
-                  marginTop: '8px',
-                  flexShrink: 0,
+                  background: 'var(--dt-colors-background-container-neutral-default, #f2f2f5)',
+                  border: '1px solid var(--dt-colors-border-neutral-default, #dadbe4)',
+                  borderRadius: '8px',
+                  padding: '12px 14px',
                 }}
-              />
-              <Text style={{ lineHeight: 1.55, fontSize: '13px' }}>
-                {signal}
-              </Text>
-            </motion.div>
-          ))}
-        </Flex>
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', color: accentVar }}>
+                    {card.title}
+                  </span>
+                  <span style={{ fontSize: '10px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
+                    {card.total} problem{card.total !== 1 ? 's' : ''}
+                  </span>
+                </div>
+                <MiniBar label={card.primaryLabel} percent={card.primaryPercent} accentVar={accentVar} />
+                <MiniBar label={card.secondaryLabel} percent={card.secondaryPercent} accentVar={accentVar} dimmed />
+              </motion.div>
+            ))}
+          </Flex>
+        ) : (
+          <Flex flexDirection="column" gap={8}>
+            {signals.map((signal, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: 6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.06, duration: 0.25, ease: 'easeOut' }}
+                style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}
+              >
+                <div
+                  style={{
+                    width: 5,
+                    height: 5,
+                    borderRadius: '50%',
+                    background: accentVar,
+                    marginTop: '8px',
+                    flexShrink: 0,
+                  }}
+                />
+                <Text style={{ lineHeight: 1.55, fontSize: '13px' }}>
+                  {signal}
+                </Text>
+              </motion.div>
+            ))}
+          </Flex>
+        )}
       </section>
 
       <div

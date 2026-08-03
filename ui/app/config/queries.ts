@@ -75,6 +75,18 @@ fetch dt.davis.problems, from: now()-30d
             userContextRate = round(toDouble(withUserImpact) / toDouble(total) * 100, decimals:1)
 `;
 
+export const DQL_RCA_BY_CATEGORY = `
+fetch dt.davis.problems
+| filter not(dt.davis.is_duplicate)
+| summarize total = count(),
+    withRootCause = countIf(isNotNull(root_cause_entity_id)),
+    withUserImpact = countIf(isNotNull(dt.davis.affected_users_count)),
+    by: {event.category}
+| fieldsAdd rootCauseRate = round(toDouble(withRootCause) / toDouble(total) * 100, decimals:1),
+    userContextRate = round(toDouble(withUserImpact) / toDouble(total) * 100, decimals:1)
+| sort rootCauseRate asc
+`;
+
 export const DQL_WORKFLOW_RELIABILITY = `
 fetch dt.system.events, from: now()-30d
 | filter event.kind == "WORKFLOW_EVENT"

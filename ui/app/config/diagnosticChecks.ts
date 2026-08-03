@@ -1,6 +1,7 @@
 import {
   DQL_RESOLUTION_TIME,
   DQL_AI_CONTEXT,
+  DQL_RCA_BY_CATEGORY,
   DQL_WORKFLOW_RELIABILITY,
   DQL_RESOLUTION_TIME_BY_CATEGORY,
   DQL_OA_COVERAGE,
@@ -34,14 +35,27 @@ const str = (records: Records, field: string, fb = ''): string => {
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 // ── types ────────────────────────────────────────────────────────────────────
+/** A single row in the per-category finding cards view */
+export interface FindingCard {
+  id: string;
+  title: string;
+  total: number;
+  primaryLabel: string;
+  primaryPercent: number;
+  secondaryLabel: string;
+  secondaryPercent: number;
+}
+
 export interface CheckFormatting {
   /** One-line summary for Level 1 mind-map node (no percentages) */
   formatNode: (records: Records) => string;
   /** Level 3 card: primary observed value + one-line detail.
    *  Optional: label (metric row label), percent (0–100 for progress bar). */
   formatCard: (records: Records) => { primary: string; detail: string; label?: string; percent?: number };
-  /** Level 4 panel: 2-4 observed signal bullets */
+  /** Level 4 panel: 2-4 observed signal bullets (shown when formatFindingCards is absent) */
   formatSignals: (records: Records) => string[];
+  /** Level 4 panel: per-category finding cards (replaces bullet points when present) */
+  formatFindingCards?: (records: Records) => FindingCard[];
   /** Level 4 panel: suggested remedy paragraph */
   formatRemedy: (records: Records) => string;
 }
@@ -120,22 +134,22 @@ const incidentChecks: DiagnosticCheck[] = [
   {
     id: 'aiContext',
     title: 'Root Cause Identification',
-    description: '% of problems where Davis AI pinpointed a root cause entity — the fastest lever for reducing MTTR.',
+    description: 'Root cause & user context coverage by problem category — sorted worst-first to surface where Davis AI needs more topology context.',
     category: 'AI Context',
-    dql: DQL_AI_CONTEXT,
+    dql: DQL_RCA_BY_CATEGORY,
     formatting: {
       formatNode: (r) => {
         if (!r.length) return 'No problem data';
-        const total = num(r, 'total');
+        const total = r.reduce((s, row) => s + (typeof row['total'] === 'number' ? row['total'] : 0), 0);
         if (total === 0) return 'No problems in 30 days';
-        const withRC = num(r, 'withRootCause');
+        const withRC = r.reduce((s, row) => s + (typeof row['withRootCause'] === 'number' ? row['withRootCause'] : 0), 0);
         return `${withRC} of ${total} with root cause`;
       },
       formatCard: (r) => {
         if (!r.length) return { primary: 'No data', detail: 'No problems to analyse', label: 'RCA pinpointed' };
-        const total = num(r, 'total');
+        const total = r.reduce((s, row) => s + (typeof row['total'] === 'number' ? row['total'] : 0), 0);
         if (total === 0) return { primary: 'No problems', detail: 'No problems detected in 30 days', label: 'RCA pinpointed', percent: 100 };
-        const withRC = num(r, 'withRootCause');
+        const withRC = r.reduce((s, row) => s + (typeof row['withRootCause'] === 'number' ? row['withRootCause'] : 0), 0);
         const percent = Math.round((withRC / total) * 100);
         return {
           primary: `${percent}%`,
@@ -146,20 +160,32 @@ const incidentChecks: DiagnosticCheck[] = [
       },
       formatSignals: (r) => {
         if (!r.length) return ['No problem data available'];
-        const withRC = num(r, 'withRootCause');
-        const withUser = num(r, 'withUserImpact');
-        const total = num(r, 'total');
+        const total = r.reduce((s, row) => s + (typeof row['total'] === 'number' ? row['total'] : 0), 0);
+        const withRC = r.reduce((s, row) => s + (typeof row['withRootCause'] === 'number' ? row['withRootCause'] : 0), 0);
+        const withUser = r.reduce((s, row) => s + (typeof row['withUserImpact'] === 'number' ? row['withUserImpact'] : 0), 0);
         return [
           `${withRC} of ${total} problems had root cause entity pinpointed`,
           `${withUser} of ${total} problems included user impact context`,
           `${total - withRC} problems resolved without a root cause entity identified`,
         ];
       },
+      formatFindingCards: (r): FindingCard[] => {
+        if (!r.length) return [];
+        return r.map((row) => ({
+          id: typeof row['event.category'] === 'string' ? row['event.category'] : 'UNKNOWN',
+          title: typeof row['event.category'] === 'string' ? row['event.category'] : 'Unknown',
+          total: typeof row['total'] === 'number' ? row['total'] : 0,
+          primaryLabel: 'Root cause',
+          primaryPercent: typeof row['rootCauseRate'] === 'number' ? row['rootCauseRate'] : 0,
+          secondaryLabel: 'User context',
+          secondaryPercent: typeof row['userContextRate'] === 'number' ? row['userContextRate'] : 0,
+        }));
+      },
       formatRemedy: (r) => {
         if (!r.length) return 'No problem data to analyse.';
-        const withRC = num(r, 'withRootCause');
-        const total = num(r, 'total');
-        const withUser = num(r, 'withUserImpact');
+        const total = r.reduce((s, row) => s + (typeof row['total'] === 'number' ? row['total'] : 0), 0);
+        const withRC = r.reduce((s, row) => s + (typeof row['withRootCause'] === 'number' ? row['withRootCause'] : 0), 0);
+        const withUser = r.reduce((s, row) => s + (typeof row['withUserImpact'] === 'number' ? row['withUserImpact'] : 0), 0);
         if (total > 0 && withRC / total < 0.5)
           return 'More than half your problems have no root cause entity. Improving topology coverage and service detection gives Davis AI more graph to traverse — meaning faster, more accurate pinpointing.';
         if (total > 0 && withUser / total < 0.4)
