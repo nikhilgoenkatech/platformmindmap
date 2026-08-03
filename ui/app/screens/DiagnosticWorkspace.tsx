@@ -302,31 +302,72 @@ const DiagnosticDetailPanel = ({
 
         {findingCards ? (
           <Flex flexDirection="column" gap={12}>
-            {findingCards.map((card: FindingCard, i: number) => (
-              <motion.div
-                key={card.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06, duration: 0.25, ease: 'easeOut' }}
-                style={{
-                  background: 'var(--dt-colors-background-container-neutral-default, #f2f2f5)',
-                  border: '1px solid var(--dt-colors-border-neutral-default, #dadbe4)',
-                  borderRadius: '8px',
-                  padding: '12px 14px',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', color: accentVar }}>
-                    {card.title}
-                  </span>
-                  <span style={{ fontSize: '10px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
-                    {card.total} problem{card.total !== 1 ? 's' : ''}
-                  </span>
-                </div>
-                <MiniBar label={card.primaryLabel} percent={card.primaryPercent} accentVar={accentVar} />
-                <MiniBar label={card.secondaryLabel} percent={card.secondaryPercent} accentVar={accentVar} dimmed />
-              </motion.div>
-            ))}
+            {findingCards.map((card: FindingCard, i: number) => {
+              const isLowest  = i === 0;
+              const isHighest = i === findingCards.length - 1;
+              return (
+                <motion.div
+                  key={card.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.06, duration: 0.25, ease: 'easeOut' }}
+                  style={{
+                    background: 'var(--dt-colors-background-container-neutral-default, #f2f2f5)',
+                    border: `1px solid ${isLowest ? accentVar : 'var(--dt-colors-border-neutral-default, #dadbe4)'}`,
+                    borderRadius: '8px',
+                    padding: '12px 14px',
+                  }}
+                >
+                  {/* Header: category + badge + problem count */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', color: accentVar }}>
+                        {card.title}
+                      </span>
+                      {(isLowest || isHighest) && (
+                        <span style={{
+                          fontSize: '9px',
+                          fontWeight: 700,
+                          letterSpacing: '0.05em',
+                          padding: '1px 5px',
+                          borderRadius: '10px',
+                          background: accentVar,
+                          color: '#fff',
+                        }}>
+                          {isLowest ? 'LOWEST' : 'HIGHEST'}
+                        </span>
+                      )}
+                    </div>
+                    <span style={{ fontSize: '10px', color: 'var(--dt-colors-text-neutral-subdued, #595a7d)' }}>
+                      {card.total} problem{card.total !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+
+                  {/* Prominent RCA percentage */}
+                  <div style={{ marginBottom: '10px' }}>
+                    <span style={{
+                      fontSize: '22px',
+                      fontWeight: 700,
+                      color: accentVar,
+                      lineHeight: 1,
+                    }}>
+                      {card.primaryPercent.toFixed(1)}%
+                    </span>
+                    <span style={{
+                      fontSize: '11px',
+                      color: 'var(--dt-colors-text-neutral-subdued, #595a7d)',
+                      marginLeft: '6px',
+                    }}>
+                      root cause identified
+                    </span>
+                  </div>
+
+                  {/* Bars */}
+                  <MiniBar label={card.primaryLabel} percent={card.primaryPercent} accentVar={accentVar} />
+                  <MiniBar label={card.secondaryLabel} percent={card.secondaryPercent} accentVar={accentVar} dimmed />
+                </motion.div>
+              );
+            })}
           </Flex>
         ) : (
           <Flex flexDirection="column" gap={8}>

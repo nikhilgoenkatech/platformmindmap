@@ -2,7 +2,7 @@
   "environmentUrl": "https://ykd61701.sprint.apps.dynatracelabs.com",
   "app": {
     "name": "platform-health",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "description": "Platform Health — observability maturity through your own objectives",
     "id": "my.platform.health",
     "scopes": [
